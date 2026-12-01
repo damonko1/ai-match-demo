@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Match · Find a tool for your assignment</title>
+<style>
+:root {color-scheme:light;--ink:#182f31;--green:#164c45;--muted:#526468;--line:#c8d4cf;--paper:#f8f8f2;--white:#fffefa}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,p {margin:0}
+h1,h2,h3,.task-title {font-family:"Instrument Serif",Georgia,serif;font-weight:500;line-height:1.06;letter-spacing:-.04em}
+h1 {font-size:clamp(40px,6vw,74px);max-width:18ch}h2 {font-size:clamp(30px,4vw,48px)}h3 {font-size:25px}
+header {border-bottom:1px solid var(--line)}.wrap {max-width:1160px;margin:auto;padding:0 36px}
+header .wrap {min-height:69px;display:flex;align-items:center;}
+.brand {display:flex;align-items:center;gap:12px;font-size:22px;font-weight:750;letter-spacing:-.9px}
+.brand i {height:24px;width:25px;position:relative}.brand i:before,.brand i:after{content:"";position:absolute;width:13px;height:18px;border:2px solid var(--green);border-radius:2px;transform:skew(-12deg)}.brand i:after{left:8px;top:4px;background:#c1e1b5}
+.small {color:var(--muted);font-size:14px}
+button,select {font:inherit;color:inherit}button,summary {cursor:pointer}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible {outline:3px solid #007b68;outline-offset:4px}
+button {touch-action:manipulation} main {padding:42px 0 60px}.intro {padding:10px 0 29px}.intro p,.prompt {max-width:63ch;color:var(--muted);margin-top:13px;font-size:17px}
+.cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card {display:grid;grid-template-columns:1fr auto;align-content:space-between;gap:20px;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:12px;min-height:147px;padding:20px}
+.card:hover {border-color:var(--green);background:#f0f4ed}.card:hover .arrow {transform:translateX(3px)}.arrow {align-self:center;transition:transform .15s;color:var(--green);font-size:21px}
+.task-title {grid-column:1/-1;font-size:clamp(23px,2.1vw,30px)}.glyph {width:52px;height:46px;display:grid;place-items:center;border-radius:9px;background:var(--tint);color:var(--tone);font:600 24px Georgia,serif;letter-spacing:-1.5px}
+[data-id=S01]{--tone:#315742;--tint:#dfeddf}[data-id=S02]{--tone:#795922;--tint:#f3e7c7}[data-id=S03]{--tone:#67447a;--tint:#eadff0}[data-id=S04]{--tone:#934a3f;--tint:#f5dfd5}[data-id=S05]{--tone:#2c5882;--tint:#dae9f5}[data-id=S06]{--tone:#6d542e;--tint:#eae2d2}
+.back {background:transparent;border:0;padding:6px 0;margin-bottom:18px;color:var(--green);font-weight:650}.headrow {display:flex;align-items:center;gap:14px}.headrow h1 {max-width:none;font-size:clamp(35px,4.6vw,56px)}.headrow .glyph {flex-shrink:0}
+.result {max-width:790px;margin-top:24px}
+.result {border-top:3px solid var(--green);background:var(--white);padding:22px 25px;border-radius:0 0 10px 10px}.result h2 {margin:5px 0 13px;color:var(--green)}.result p + p {margin-top:8px}.scope {color:var(--muted)}
+details {margin-top:12px;border-top:1px solid var(--line)}summary {padding:12px 0;color:var(--green);font-weight:650}details p {margin:10px 0}
+caption {text-align:left;color:var(--muted);font-size:14px}table {width:100%;font-size:15px;border-collapse:collapse;margin:12px 0}th,td {text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}th:last-child,td:last-child{text-align:right}a {color:var(--green);text-underline-offset:3px}
+select {display:block;width:100%;background:white;border:1px solid #799184;border-radius:5px;padding:8px;margin:6px 0}.survey-label {display:block;font-size:15px;font-weight:650;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:790px){.wrap{padding:0 22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){main{padding:24px 0 35px}.cards{gap:8px}.card{min-height:135px;padding:13px;gap:13px}.task-title{font-size:22px}.glyph{width:44px;height:40px;font-size:20px}.result{padding:18px 16px}.headrow{align-items:start}.intro{padding-bottom:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><i aria-hidden="true"></i>AI Match</div></div></header>
+<main><div class="wrap">
+<section id="home"><div class="intro"><h1>What are you working on?</h1><p>Choose an assignment to explore the results and compare your pick with student choices.</p></div><div class="cards" id="tasks"></div></section>
+<section id="work" hidden><button id="back" class="back" type="button">← Change task</button>
+<div class="headrow" id="task-head"><span id="icon" class="glyph" aria-hidden="true"></span><h1 id="title" tabindex="-1"></h1></div><p class="prompt" id="prompt"></p>
+<section class="result" aria-labelledby="answer">
+<p id="kind" class="small"></p><h2 id="answer"></h2><p id="finding"></p>
+<div id="poster-votes"><table><caption>All student responses</caption><thead><tr><th scope="col">Choice</th><th scope="col">Votes</th></tr></thead><tbody id="votes"></tbody></table></div>
+<p id="scope" class="scope"></p>
+<details id="evidence"><summary>See the evidence</summary><p id="metric"></p><table><thead><tr><th scope="col">Measured tool</th><th scope="col">Score</th></tr></thead><tbody id="scores"></tbody></table><a id="source" target="_blank" rel="noopener noreferrer">Read the benchmark source</a></details>
+<details id="survey"><summary id="compare-label">Compare with student choices</summary><p id="popular"></p><p id="alignment"></p><label for="pick" class="survey-label">Which tool would you usually choose?</label><select id="pick"><option value="">Choose a tool (optional)</option><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>Perplexity</option></select><p id="comparison" aria-live="polite"></p></details>
+</section></section>
+</div></main>
+<script>
+const tasks = [{"id": "S01", "votes": {"ChatGPT": 39, "Claude": 20, "Gemini": 4, "N/A": 1, "Other": 1, "Perplexity": 1}, "label": "Solve a chemistry problem", "prompt": "You’re solving a multi-step chemistry problem and want help understanding each step.", "metric": "Correct chemistry solutions", "method": "published benchmark ranking", "description": "ChatGPT and Gemini each solved 37 of 38 verified chemistry problems. The study did not grade how well students could follow the explanations.", "leaders": ["ChatGPT", "Gemini"], "source": "https://www.mdpi.com/2227-7102/16/11/1997", "scores": {"ChatGPT": 97.368421, "Gemini": 97.368421}}, {"id": "S02", "votes": {"ChatGPT": 38, "Claude": 14, "Gemini": 9, "N/A": 2, "Other": 3, "Perplexity": 0}, "label": "Generate practice questions", "prompt": "You have an exam coming up and want practice questions on the topics you need to review.", "metric": "Appropriate practice questions", "method": "published benchmark ranking", "description": "The study rated math questions generated on the first prompt. The comparison weights the two topics, angles and fractions, equally.", "leaders": ["Claude"], "source": "https://doi.org/10.1177/21582440261457073", "scores": {"ChatGPT": 68.75, "Claude": 90.35, "Gemini": 72.25}}, {"id": "S03", "votes": {"ChatGPT": 40, "Claude": 13, "Gemini": 6, "N/A": 6, "Other": 1, "Perplexity": 0}, "label": "Revise an essay", "prompt": "You have an essay draft and want help improving its clarity and grammar while keeping your ideas.", "metric": "Grammar correction accuracy", "method": "published benchmark ranking", "description": "GPT-4, the ChatGPT version in this study, accurately corrected 522 of 560 sentences. The study did not evaluate the flow of a full essay.", "leaders": ["ChatGPT"], "source": "https://doi.org/10.1007/s42321-026-00236-4", "scores": {"ChatGPT": 93.21, "Claude": 87.14, "Gemini": 84.46}}, {"id": "S04", "votes": {"ChatGPT": 28, "Claude": 15, "Gemini": 3, "N/A": 15, "Other": 5, "Perplexity": 0}, "label": "Brainstorm poster ideas", "prompt": "You’re making a poster for a class presentation and want ideas for its design, colors, and wording.", "metric": "", "method": "abstain", "description": "", "leaders": [], "source": null, "scores": {}}, {"id": "S05", "votes": {"ChatGPT": 22, "Claude": 30, "Gemini": 1, "N/A": 12, "Other": 1, "Perplexity": 0}, "label": "Debug Python code", "prompt": "Your Python program has an error, and you want help finding and fixing it.", "metric": "Estimated repair success", "method": "logistic regression", "description": "The final model used all 500 issues. In the earlier held-out test, the Gemini agent resolved 78 of 100. This measures code repair. A student asking for debugging help may also need an explanation.", "leaders": ["Gemini"], "source": "https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified", "scores": {"ChatGPT": 72.8089, "Claude": 71.4188, "Gemini": 75.7826}}, {"id": "S06", "votes": {"ChatGPT": 33, "Claude": 17, "Gemini": 7, "N/A": 7, "Other": 2, "Perplexity": 0}, "label": "Find and cite sources", "prompt": "You need credible academic sources for an assignment and want help summarizing them and formatting citations.", "metric": "Share of real citations", "method": "published benchmark ranking", "description": "In this medical literature study, 324 of the 334 citations Perplexity returned were real, including repeats. The study did not grade summaries or citation formatting.", "leaders": ["Perplexity"], "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13670226/", "scores": {"ChatGPT": 29.378531, "Claude": 73.188406, "Gemini": 36.601307, "Perplexity": 97.005988}}];
+const symbols = {S01:'H₂O', S02:'Q?', S03:'Aa', S04:'◧', S05:'{ }', S06:'[a]'};
+const byId = id => document.getElementById(id);
+let task;
+let taskButton;
+const scoreFormat = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+const listFormat = new Intl.ListFormat('en-US', {style: 'long', type: 'disjunction'});
+const surveyChoices = ['ChatGPT', 'Claude', 'Gemini', 'Perplexity', 'N/A', 'Other'];
+
+function voteCount(names) {
+  return names.reduce((sum, name) => sum + (task.votes[name] || 0), 0);
+}
+
+function addRow(body, label, value) {
+  const row = body.insertRow();
+  row.insertCell().textContent = label;
+  row.insertCell().textContent = value;
+}
+
+function alignmentSummary() {
+  const eligible = voteCount(Object.keys(task.scores));
+  if (!eligible) return 'No respondents selected a tool covered by this benchmark.';
+  const matches = voteCount(task.leaders);
+  const percent = (100 * matches / eligible).toFixed(1);
+  const tied = task.leaders.length > 1;
+  const outcome = tied ? 'selected a tied leader' : 'selected ' + task.leaders[0];
+  let summary = matches + ' of ' + eligible + ' eligible respondents ' + outcome + ' (' + percent + '% alignment). ';
+  if (tied && task.leaders.length === Object.keys(task.scores).length) {
+    summary += 'Every measured tool tied, so every eligible choice counted as a match.';
+  } else {
+    summary += 'This counts students who chose ' + listFormat.format(Object.keys(task.scores)) + '.';
+  }
+  return summary;
+}
+
+function showTask(item, opener) {
+  task = item;
+  taskButton = opener;
+  const supported = task.leaders.length > 0;
+  const total = voteCount(Object.keys(task.votes));
+  const maxVotes = Math.max(...Object.values(task.votes));
+  const popularNames = Object.keys(task.votes).filter(name => task.votes[name] === maxVotes);
+  const popular = popularNames.join(' and ') + (popularNames.length > 1 ? ' tied for the most votes, each with ' : ' was the most popular choice with ') + maxVotes + ' of ' + total + ' votes.';
+  byId('home').hidden = true;
+  byId('work').hidden = false;
+  byId('title').textContent = task.label;
+  byId('task-head').dataset.id = task.id;
+  byId('icon').textContent = symbols[task.id];
+  byId('prompt').textContent = task.prompt;
+  byId('scope').hidden = !task.description;
+  byId('scope').textContent = task.description;
+  byId('evidence').open = false;
+  byId('evidence').hidden = !supported;
+  byId('survey').open = false;
+  byId('pick').value = '';
+  byId('comparison').textContent = '';
+  byId('poster-votes').hidden = supported;
+  byId('popular').hidden = !supported;
+  byId('alignment').hidden = !supported;
+  byId('votes').replaceChildren();
+  byId('scores').replaceChildren();
+  if (supported) {
+    const tied = task.leaders.length > 1;
+    const modeled = task.method === 'logistic regression';
+    byId('kind').textContent = modeled ? 'Logistic regression recommendation' : tied ? 'Tied benchmark leaders' : 'Published benchmark recommendation';
+    byId('answer').textContent = task.leaders.join(' and ');
+    const score = scoreFormat.format(task.scores[task.leaders[0]]) + '%';
+    byId('finding').textContent = modeled
+      ? 'The model estimated a ' + score + ' chance of resolving a Python repository issue with the tested ' + task.leaders[0] + ' agent.'
+      : (tied ? 'Both tools scored ' : 'The leading score was ') + score + ' for ' + task.metric.toLowerCase() + '.';
+    byId('metric').textContent = task.metric;
+    for (const [name, value] of Object.entries(task.scores).sort((a, b) => b[1] - a[1])) {
+      addRow(byId('scores'), name, scoreFormat.format(value) + '%');
+    }
+    byId('source').href = task.source;
+    byId('compare-label').textContent = 'Compare with student choices';
+    byId('popular').textContent = popular;
+    byId('alignment').textContent = alignmentSummary();
+  } else {
+    byId('kind').textContent = 'Student survey';
+    byId('answer').textContent = 'Which tools did students choose?';
+    byId('finding').textContent = popular;
+    const names = new Set([...surveyChoices, ...Object.keys(task.votes)]);
+    for (const name of names) addRow(byId('votes'), name, task.votes[name] || 0);
+    byId('compare-label').textContent = 'Compare my choice';
+  }
+  byId('title').focus();
+}
+
+function comparePick() {
+  const pick = byId('pick').value;
+  const message = byId('comparison');
+  if (!pick) {
+    message.textContent = '';
+    return;
+  }
+  const total = voteCount(Object.keys(task.votes));
+  let text = (task.votes[pick] || 0) + ' of ' + total + ' students chose ' + pick + ' for this task.';
+  if (task.leaders.includes(pick)) {
+    text += task.leaders.length > 1 ? ' Your pick is one of the tied benchmark leaders.' : ' Your pick matches the benchmark leader.';
+  } else if (task.leaders.length && pick in task.scores) {
+    text += ' The benchmark favored ' + task.leaders.join(' and ') + '.';
+  } else if (task.leaders.length) {
+    text += ' This study did not compare ' + pick + '.';
+  }
+  message.textContent = text;
+}
+
+for (const item of tasks) {
+  const card = document.createElement('button');
+  card.className = 'card';
+  card.dataset.id = item.id;
+  const glyph = document.createElement('span');
+  glyph.className = 'glyph';
+  glyph.setAttribute('aria-hidden', 'true');
+  glyph.textContent = symbols[item.id];
+  const arrow = document.createElement('span');
+  arrow.className = 'arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '→';
+  const label = document.createElement('span');
+  label.className = 'task-title';
+  label.textContent = item.label;
+  card.append(glyph, arrow, label);
+  card.addEventListener('click', () => showTask(item, card));
+  byId('tasks').append(card);
+}
+byId('back').addEventListener('click', () => {
+  byId('work').hidden = true;
+  byId('home').hidden = false;
+  taskButton.focus();
+});
+byId('pick').addEventListener('change', comparePick);
+</script></body></html>
